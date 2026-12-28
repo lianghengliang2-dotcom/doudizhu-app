@@ -1074,3 +1074,12 @@ test('mobile compact CSS keeps the confirm button reachable without long scrolli
   assert.match(block, /\.bomb-row button\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/);
   assert.match(block, /#confirm-round\s*\{[^}]*min-height:\s*44px/);
 });
+
+test('bomb buttons center their glyphs and never trigger double-tap zoom', () => {
+  const html = readPreview();
+  assert.match(html, /button\s*\{\s*cursor:\s*pointer\s*;\s*touch-action:\s*manipulation\s*;/);
+  assert.match(html, /\.bomb-row button\s*\{[^}]*display:\s*inline-flex[^}]*align-items:\s*center[^}]*justify-content:\s*center/);
+  assert.match(html, /id="bomb-minus" aria-label="减少炸弹">−</);
+  assert.match(html, /id="bomb-plus" aria-label="增加炸弹">\+</);
+  assert.doesNotMatch(html, /id="bomb-plus"[^>]*>＋/);
+});

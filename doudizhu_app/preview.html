@@ -19,7 +19,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei", system-ui, sans-serif; }
     button, input { font: inherit; }
-    button { cursor: pointer; }
+    button { cursor: pointer; touch-action: manipulation; }
     button:disabled { cursor: not-allowed; opacity: .42; }
     .preview-shell { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
     .tab-bar {
@@ -130,7 +130,7 @@
     .check-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .check-row label { flex: 1; min-width: 100px; border: 1px solid #3b3025; border-radius: 10px; padding: 10px; background: #17120f; }
     .bomb-row { display: flex; justify-content: center; align-items: center; gap: 16px; }
-    .bomb-row button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold-soft); background: #17120f; color: var(--text); font-size: 20px; }
+    .bomb-row button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold-soft); background: #17120f; color: var(--text); display: inline-flex; align-items: center; justify-content: center; padding: 0; line-height: 1; font-size: 22px; font-weight: 900; }
     .recent-rounds-toggle { width: 100%; min-height: 42px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; border: 1px solid #3a2d22; border-radius: 12px; padding: 8px 12px; background: var(--card); color: var(--text); text-align: left; }
     .recent-rounds-label { color: var(--gold); font-weight: 800; }
     .recent-rounds-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); text-align: right; }
@@ -180,7 +180,7 @@
       .scoring-card .landlord-option { padding: 5px 4px 6px; }
       .bomb-control-row { min-height: 44px; margin-top: 4px; }
       .bomb-row { gap: 16px; }
-      .bomb-row button { width: 44px; height: 44px; font-size: 20px; }
+      .bomb-row button { width: 44px; height: 44px; font-size: 24px; }
       .feedback { min-height: 0; margin: 3px 0; font-size: 13px; }
       #confirm-round { min-height: 44px; padding: 8px 14px; }
     }
@@ -256,7 +256,7 @@
               <div class="bomb-row">
                 <button id="bomb-minus" aria-label="减少炸弹">−</button>
                 <strong id="bomb-count">0</strong>
-                <button id="bomb-plus" aria-label="增加炸弹">＋</button>
+                <button id="bomb-plus" aria-label="增加炸弹">+</button>
               </div>
             </div>
             <div id="round-feedback" class="feedback" role="status" aria-live="polite"></div>
