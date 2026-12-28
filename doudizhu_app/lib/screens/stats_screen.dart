@@ -100,7 +100,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '共 ${s.roundsPlayed} 局 · 胜 ${s.wins} 局 · 胜率 $winRate%',
+                            '共 ${s.sessionsPlayed} 场 · ${s.roundsPlayed} 局 · 胜 ${s.wins} 局 · 胜率 $winRate%',
                             style: const TextStyle(color: Color(0xFF8B7355), fontSize: 12),
                           ),
                         ],

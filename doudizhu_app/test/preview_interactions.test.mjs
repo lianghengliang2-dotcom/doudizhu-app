@@ -1026,6 +1026,7 @@ test('allTimeStats aggregates totals, rounds played and wins across sessions', (
 
   const stats = window.previewApp.allTimeStats(state);
   const expectedTotal = state.history.reduce((sum, s) => sum + s.totals[ids[0]], 0);
+  assert.equal(stats[ids[0]].sessionsPlayed, 2);
   assert.equal(stats[ids[0]].roundsPlayed, 2);
   assert.equal(stats[ids[0]].wins, 1);
   assert.equal(stats[ids[0]].totalScore, expectedTotal);
@@ -1045,6 +1046,7 @@ test('allTimeStats includes the active session and stays empty without data', ()
   state.draftRound.isLandlordWin = true;
   state = window.previewApp.confirmRound(state, state.draftRound);
   const stats = window.previewApp.allTimeStats(state);
+  assert.equal(stats[ids[1]].sessionsPlayed, 1);
   assert.equal(stats[ids[1]].roundsPlayed, 1);
   assert.equal(stats[ids[1]].totalScore, state.activeSession.totals[ids[1]]);
 });

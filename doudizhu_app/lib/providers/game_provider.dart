@@ -6,11 +6,13 @@ import '../services/database_service.dart';
 import '../utils/score_calculator.dart';
 
 class AllTimeStat {
+  final int sessionsPlayed;
   final int totalScore;
   final int roundsPlayed;
   final int wins;
 
   const AllTimeStat({
+    required this.sessionsPlayed,
     required this.totalScore,
     required this.roundsPlayed,
     required this.wins,
@@ -34,11 +36,25 @@ class GameProvider extends ChangeNotifier {
 
   Map<String, AllTimeStat> get allTimeStats {
     final stats = <String, AllTimeStat>{};
+    AllTimeStat ensure(String playerId) =>
+        stats[playerId] ??
+        const AllTimeStat(sessionsPlayed: 0, totalScore: 0, roundsPlayed: 0, wins: 0);
+    for (final session in _allSessions) {
+      for (final playerId in session.playerIds) {
+        final s = ensure(playerId);
+        stats[playerId] = AllTimeStat(
+          sessionsPlayed: s.sessionsPlayed + 1,
+          totalScore: s.totalScore,
+          roundsPlayed: s.roundsPlayed,
+          wins: s.wins,
+        );
+      }
+    }
     for (final round in _allRounds) {
       for (final entry in round.scores.entries) {
-        final s = stats[entry.key] ??
-            const AllTimeStat(totalScore: 0, roundsPlayed: 0, wins: 0);
+        final s = ensure(entry.key);
         stats[entry.key] = AllTimeStat(
+          sessionsPlayed: s.sessionsPlayed,
           totalScore: s.totalScore + entry.value,
           roundsPlayed: s.roundsPlayed + 1,
           wins: s.wins + (entry.value > 0 ? 1 : 0),

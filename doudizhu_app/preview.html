@@ -557,7 +557,7 @@
   }
   function allTimeStats(state) {
     const stats = {};
-    const ensure = id => stats[id] || (stats[id] = { id: id, roundsPlayed: 0, wins: 0, totalScore: 0 });
+    const ensure = id => stats[id] || (stats[id] = { id: id, sessionsPlayed: 0, roundsPlayed: 0, wins: 0, totalScore: 0 });
     const countRounds = rounds => {
       (rounds || []).forEach(round => {
         const scores = round.scores || {};
@@ -570,13 +570,13 @@
     };
     (state.history || []).forEach(session => {
       const ids = (session.players || []).map(p => p.id);
-      ids.forEach(ensure);
+      ids.forEach(id => { ensure(id).sessionsPlayed += 1; });
       countRounds(session.rounds);
       ids.forEach(id => { stats[id].totalScore += Number((session.totals || {})[id] || 0); });
     });
     const active = state.activeSession;
     if (active) {
-      active.playerIds.forEach(ensure);
+      active.playerIds.forEach(id => { ensure(id).sessionsPlayed += 1; });
       countRounds(active.rounds);
       active.playerIds.forEach(id => { stats[id].totalScore += Number((active.totals || {})[id] || 0); });
     }
@@ -758,8 +758,8 @@
       const row = document.createElement('div');
       row.className = 'card round-row stats-row';
       row.innerHTML = '<div class="history-main"><strong>' + (index + 1) + '. ' +
-        escapeHtml(name) + '</strong><span>共 ' + s.roundsPlayed + ' 局 · 胜 ' + s.wins +
-        ' 局 · 胜率 ' + rate + '%</span></div>' +
+        escapeHtml(name) + '</strong><span>共 ' + s.sessionsPlayed + ' 场 · ' + s.roundsPlayed +
+        ' 局 · 胜 ' + s.wins + ' 局 · 胜率 ' + rate + '%</span></div>' +
         '<strong class="score ' + scorePolarity(s.totalScore) + '">' + formatSignedScore(s.totalScore) + '</strong>';
       list.appendChild(row);
     });
