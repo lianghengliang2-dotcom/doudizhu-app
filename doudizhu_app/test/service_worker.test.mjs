@@ -19,7 +19,7 @@ function loadWorker(options = {}) {
   let skipWaitingCalls = 0;
   let claimCalls = 0;
   let fetchCalls = 0;
-  const cacheKeys = options.cacheKeys || ['doudizhu-shell-%2Frepo%2Fdoudizhu_app::v14'];
+  const cacheKeys = options.cacheKeys || ['doudizhu-shell-%2Frepo%2Fdoudizhu_app::v15'];
   const cache = {
     add: async url => {
       addedUrls.push(String(url));
@@ -162,7 +162,7 @@ test('activate deletes older same-scope shell caches and claims clients', async 
   assert.equal(h.claimCalls, 1);
 });
 
-test('v14 release opens the current cache, retires v1 through v13, and preserves other scopes', async () => {
+test('v15 release opens the current cache, retires v1 through v14, and preserves other scopes', async () => {
   const h = loadWorker({
     cacheKeys: [
       'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v1',
@@ -179,13 +179,14 @@ test('v14 release opens the current cache, retires v1 through v13, and preserves
       'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v12',
       'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v13',
       'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v14',
+      'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v15',
       'doudizhu-shell-%2Frepo%2Fdoudizhu_app-v6::v5',
       'doudizhu-shell-%2Frepo%2Fother_app::v5',
     ],
   });
   await h.dispatchExtendable('install');
   await h.dispatchExtendable('activate');
-  assert.ok(h.openedCaches.includes('doudizhu-shell-%2Frepo%2Fdoudizhu_app::v14'));
+  assert.ok(h.openedCaches.includes('doudizhu-shell-%2Frepo%2Fdoudizhu_app::v15'));
   assert.deepEqual(h.deletedCaches, [
     'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v1',
     'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v2',
@@ -200,6 +201,7 @@ test('v14 release opens the current cache, retires v1 through v13, and preserves
     'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v11',
     'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v12',
     'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v13',
+    'doudizhu-shell-%2Frepo%2Fdoudizhu_app::v14',
   ]);
 });
 

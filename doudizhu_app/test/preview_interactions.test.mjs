@@ -1062,3 +1062,14 @@ test('home screens expose a trophy button that opens the stats screen', () => {
   document.querySelector('#screen-stats .go-home').click();
   assert.equal(statsScreen.classList.contains('active'), false);
 });
+
+test('mobile compact CSS keeps the confirm button reachable without long scrolling', () => {
+  const html = readPreview();
+  const block = html.match(/@media \(max-width: 480px\) and \(min-height: 800px\)\s*\{([\s\S]*?)\n    \}/)?.[1] || '';
+  assert.ok(block.includes('#recent-rounds .round-detail'), 'recent round cards need compact padding');
+  assert.match(block, /\.recent-rounds-toggle\s*\{\s*min-height:\s*38px/);
+  assert.match(block, /\.scoring-card \.outcome-toggle\s*\{[^}]*min-height:\s*42px/);
+  assert.match(block, /\.scoring-card \.btn-option\s*\{[^}]*min-height:\s*38px/);
+  assert.match(block, /\.bomb-control-row\s*\{[^}]*min-height:\s*38px/);
+  assert.match(block, /#confirm-round\s*\{[^}]*min-height:\s*44px/);
+});
