@@ -1006,3 +1006,57 @@ test('controllerchange never triggers an automatic reload', async () => {
   const failed = createPwaFakes({ registrationError: new Error('offline') });
   assert.equal(await loadPreview().window.previewApp.setupPwaUpdates(failed.deps), null);
 });
+
+// ====== 积分统计（all-time stats）==========================================
+
+test('allTimeStats aggregates totals, rounds played and wins across sessions', () => {
+  const { window } = loadPreview();
+  let state = window.previewApp.defaultState();
+  const ids = state.players.slice(0, 3).map(p => p.id);
+  state = window.previewApp.createSession(state, ids);
+  state.draftRound.landlordId = ids[0];
+  state.draftRound.isLandlordWin = true;
+  state = window.previewApp.confirmRound(state, state.draftRound);
+  state = window.previewApp.endSession(state);
+  state = window.previewApp.createSession(state, ids);
+  state.draftRound.landlordId = ids[0];
+  state.draftRound.isLandlordWin = false;
+  state = window.previewApp.confirmRound(state, state.draftRound);
+  state = window.previewApp.endSession(state);
+
+  const stats = window.previewApp.allTimeStats(state);
+  const expectedTotal = state.history.reduce((sum, s) => sum + s.totals[ids[0]], 0);
+  assert.equal(stats[ids[0]].roundsPlayed, 2);
+  assert.equal(stats[ids[0]].wins, 1);
+  assert.equal(stats[ids[0]].totalScore, expectedTotal);
+  assert.equal(stats[ids[1]].roundsPlayed, 2);
+  assert.equal(stats[ids[1]].wins, 1);
+});
+
+test('allTimeStats includes the active session and stays empty without data', () => {
+  const { window } = loadPreview();
+  const empty = window.previewApp.allTimeStats(window.previewApp.defaultState());
+  assert.deepEqual(JSON.parse(JSON.stringify(empty)), {});
+
+  let state = window.previewApp.defaultState();
+  const ids = state.players.slice(0, 3).map(p => p.id);
+  state = window.previewApp.createSession(state, ids);
+  state.draftRound.landlordId = ids[1];
+  state.draftRound.isLandlordWin = true;
+  state = window.previewApp.confirmRound(state, state.draftRound);
+  const stats = window.previewApp.allTimeStats(state);
+  assert.equal(stats[ids[1]].roundsPlayed, 1);
+  assert.equal(stats[ids[1]].totalScore, state.activeSession.totals[ids[1]]);
+});
+
+test('home screens expose a trophy button that opens the stats screen', () => {
+  const { document } = loadPreview();
+  const trophyButtons = document.querySelectorAll('.internal-stats');
+  assert.equal(trophyButtons.length, 2, 'both home screens need a stats entry');
+  trophyButtons[0].click();
+  const statsScreen = document.getElementById('screen-stats');
+  assert.equal(statsScreen.classList.contains('active'), true);
+  assert.equal(document.getElementById('stats-list').innerHTML.includes('暂无对局数据'), true);
+  document.querySelector('#screen-stats .go-home').click();
+  assert.equal(statsScreen.classList.contains('active'), false);
+});

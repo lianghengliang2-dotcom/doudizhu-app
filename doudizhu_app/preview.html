@@ -193,6 +193,7 @@
       <header class="app-bar">
         <h1>斗地主记分</h1>
         <div class="actions">
+          <button class="icon-btn internal-stats" aria-label="统计">🏆</button>
           <button class="icon-btn internal-history" aria-label="历史">📅</button>
           <button class="icon-btn internal-settings" aria-label="设置">⚙</button>
         </div>
@@ -209,6 +210,7 @@
       <header class="app-bar">
         <h1>斗地主记分</h1>
         <div class="actions">
+          <button class="icon-btn internal-stats" aria-label="统计">🏆</button>
           <button class="icon-btn internal-history" aria-label="历史">📅</button>
           <button class="icon-btn internal-settings" aria-label="设置">⚙</button>
         </div>
@@ -274,6 +276,11 @@
     <section class="screen" id="screen-history">
       <header class="app-bar"><button class="back-btn go-home">← 返回</button><h1>历史场次</h1><span></span></header>
       <div class="content"><div id="history-list"></div></div>
+    </section>
+
+    <section class="screen" id="screen-stats">
+      <header class="app-bar"><button class="back-btn go-home">← 返回</button><h1>积分统计</h1><span></span></header>
+      <div class="content"><div id="stats-list"></div></div>
     </section>
 
     <section class="screen" id="screen-detail">
@@ -465,7 +472,7 @@
     }
   }
 
-  window.previewApp = { STORAGE_KEY, defaultState, loadState, saveState, calcBaseScore, calcRoundScores, createSession, confirmRound, undoLastRound, endSession, canUseServiceWorker, setupPwaUpdates };
+  window.previewApp = { STORAGE_KEY, defaultState, loadState, saveState, calcBaseScore, calcRoundScores, createSession, confirmRound, undoLastRound, endSession, allTimeStats, canUseServiceWorker, setupPwaUpdates };
   let appState = loadState(localStorage);
 
   function byId(id) { return document.getElementById(id); }
@@ -548,6 +555,33 @@
       return Object.assign({}, running);
     });
   }
+  function allTimeStats(state) {
+    const stats = {};
+    const ensure = id => stats[id] || (stats[id] = { id: id, roundsPlayed: 0, wins: 0, totalScore: 0 });
+    const countRounds = rounds => {
+      (rounds || []).forEach(round => {
+        const scores = round.scores || {};
+        Object.keys(scores).forEach(id => {
+          const s = ensure(id);
+          s.roundsPlayed += 1;
+          if (Number(scores[id] || 0) > 0) s.wins += 1;
+        });
+      });
+    };
+    (state.history || []).forEach(session => {
+      const ids = (session.players || []).map(p => p.id);
+      ids.forEach(ensure);
+      countRounds(session.rounds);
+      ids.forEach(id => { stats[id].totalScore += Number((session.totals || {})[id] || 0); });
+    });
+    const active = state.activeSession;
+    if (active) {
+      active.playerIds.forEach(ensure);
+      countRounds(active.rounds);
+      active.playerIds.forEach(id => { stats[id].totalScore += Number((active.totals || {})[id] || 0); });
+    }
+    return stats;
+  }
   function cumulativeBreakdownMarkup(players, cumulative) {
     if (!cumulative) return '';
     return '<div class="round-scores round-cumulative">' + players.map(player => {
@@ -568,6 +602,7 @@
     if (id === 'home-session') renderHomeSession();
     if (id === 'new-session') renderNewSession();
     if (id === 'history') renderHistory();
+    if (id === 'stats') renderStats();
     if (id === 'detail') renderDetail();
     if (id === 'settings') renderSettings();
   }
@@ -706,6 +741,29 @@
       list.appendChild(button);
     });
   }
+  function renderStats() {
+    const list = byId('stats-list');
+    if (!list) return;
+    const stats = allTimeStats(appState);
+    const ranked = Object.keys(stats)
+      .map(id => stats[id])
+      .filter(s => s.roundsPlayed > 0)
+      .sort((a, b) => b.totalScore - a.totalScore);
+    if (!ranked.length) { list.innerHTML = '<div class="card empty-card">暂无对局数据</div>'; return; }
+    list.innerHTML = '';
+    ranked.forEach((s, index) => {
+      const player = playerById(s.id);
+      const name = player ? player.name : '?';
+      const rate = Math.round(s.wins * 100 / s.roundsPlayed);
+      const row = document.createElement('div');
+      row.className = 'card round-row stats-row';
+      row.innerHTML = '<div class="history-main"><strong>' + (index + 1) + '. ' +
+        escapeHtml(name) + '</strong><span>共 ' + s.roundsPlayed + ' 局 · 胜 ' + s.wins +
+        ' 局 · 胜率 ' + rate + '%</span></div>' +
+        '<strong class="score ' + scorePolarity(s.totalScore) + '">' + formatSignedScore(s.totalScore) + '</strong>';
+      list.appendChild(row);
+    });
+  }
   function renderDetail() {
     let session = appState.history.find(item => item.id === selectedHistoryId);
     if (!session) session = appState.history[0] || appState.activeSession;
@@ -734,6 +792,7 @@
   });
   document.querySelectorAll('.start-btn').forEach(button => button.addEventListener('click', () => { selectedPlayerIds = []; showScreen('new-session'); }));
   document.querySelectorAll('.internal-history').forEach(button => button.addEventListener('click', () => showScreen('history')));
+  document.querySelectorAll('.internal-stats').forEach(button => button.addEventListener('click', () => showScreen('stats')));
   document.querySelectorAll('.internal-settings').forEach(button => button.addEventListener('click', () => showScreen('settings')));
   document.querySelectorAll('.go-home').forEach(button => button.addEventListener('click', goHome));
   document.querySelectorAll('.go-history').forEach(button => button.addEventListener('click', () => showScreen('history')));
