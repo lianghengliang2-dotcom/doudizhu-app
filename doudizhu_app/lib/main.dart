@@ -10,6 +10,7 @@ import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/new_session_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/stats_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -105,6 +106,7 @@ class DoudizhuApp extends StatelessWidget {
           '/settings': (_) => const SettingsScreen(),
           '/new-session': (_) => const NewSessionScreen(),
           '/history': (_) => const HistoryScreen(),
+          '/stats': (_) => const StatsScreen(),
         },
       ),
     );

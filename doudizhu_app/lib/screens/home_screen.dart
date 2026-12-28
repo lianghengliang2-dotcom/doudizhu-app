@@ -19,6 +19,10 @@ class HomeScreen extends StatelessWidget {
         title: const Text('斗地主记分'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.leaderboard_rounded),
+            onPressed: () => Navigator.of(context).pushNamed('/stats'),
+          ),
+          IconButton(
             icon: const Icon(Icons.history_rounded),
             onPressed: () => Navigator.of(context).pushNamed('/history'),
           ),

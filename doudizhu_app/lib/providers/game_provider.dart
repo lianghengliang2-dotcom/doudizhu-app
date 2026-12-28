@@ -5,6 +5,18 @@ import '../models/round.dart';
 import '../services/database_service.dart';
 import '../utils/score_calculator.dart';
 
+class AllTimeStat {
+  final int totalScore;
+  final int roundsPlayed;
+  final int wins;
+
+  const AllTimeStat({
+    required this.totalScore,
+    required this.roundsPlayed,
+    required this.wins,
+  });
+}
+
 class GameProvider extends ChangeNotifier {
   final DatabaseService _db;
   final _uuid = const Uuid();
@@ -12,12 +24,29 @@ class GameProvider extends ChangeNotifier {
   Session? _currentSession;
   List<GameRound> _currentRounds = [];
   List<Session> _allSessions = [];
+  List<GameRound> _allRounds = [];
 
   GameProvider(this._db);
 
   Session? get currentSession => _currentSession;
   List<GameRound> get currentRounds => _currentRounds;
   List<Session> get allSessions => _allSessions;
+
+  Map<String, AllTimeStat> get allTimeStats {
+    final stats = <String, AllTimeStat>{};
+    for (final round in _allRounds) {
+      for (final entry in round.scores.entries) {
+        final s = stats[entry.key] ??
+            const AllTimeStat(totalScore: 0, roundsPlayed: 0, wins: 0);
+        stats[entry.key] = AllTimeStat(
+          totalScore: s.totalScore + entry.value,
+          roundsPlayed: s.roundsPlayed + 1,
+          wins: s.wins + (entry.value > 0 ? 1 : 0),
+        );
+      }
+    }
+    return stats;
+  }
 
   List<GameRound> get recentRounds {
     if (_currentRounds.length <= 3) return _currentRounds;
@@ -54,6 +83,7 @@ class GameProvider extends ChangeNotifier {
 
   Future<void> loadAllSessions() async {
     _allSessions = await _db.getAllSessions();
+    _allRounds = await _db.getAllRounds();
     notifyListeners();
   }
 

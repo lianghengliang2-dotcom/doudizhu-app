@@ -124,6 +124,12 @@ class DatabaseService {
     return maps.map((m) => GameRound.fromMap(m)).toList();
   }
 
+  Future<List<GameRound>> getAllRounds() async {
+    final db = await database;
+    final maps = await db.query('rounds');
+    return maps.map((m) => GameRound.fromMap(m)).toList();
+  }
+
   Future<String?> getSetting(String key) async {
     final db = await database;
     final maps = await db.query(
