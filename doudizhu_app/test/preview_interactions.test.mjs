@@ -1070,6 +1070,7 @@ test('mobile compact CSS keeps the confirm button reachable without long scrolli
   assert.match(block, /\.recent-rounds-toggle\s*\{\s*min-height:\s*38px/);
   assert.match(block, /\.scoring-card \.outcome-toggle\s*\{[^}]*min-height:\s*42px/);
   assert.match(block, /\.scoring-card \.btn-option\s*\{[^}]*min-height:\s*38px/);
-  assert.match(block, /\.bomb-control-row\s*\{[^}]*min-height:\s*38px/);
+  assert.match(block, /\.bomb-control-row\s*\{[^}]*min-height:\s*44px/);
+  assert.match(block, /\.bomb-row button\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/);
   assert.match(block, /#confirm-round\s*\{[^}]*min-height:\s*44px/);
 });
